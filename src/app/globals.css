@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-950: #060f1f;
+  --color-navy-900: #0a1b33;
+  --color-navy-800: #0f2747;
+  --color-navy-700: #173660;
+  --color-teal-500: #14b8c4;
+  --color-teal-400: #3fd0da;
+  --color-teal-600: #0e98a3;
+  --color-teal-700: #0b7a83;
+  --color-ink: #0f1b2d;
+  --color-mist: #f4f7fa;
+  --color-line: #dde4ec;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body { @apply bg-white text-ink antialiased; font-family: var(--font-sans); }
+:focus-visible { outline: 2px solid var(--color-teal-500); outline-offset: 3px; border-radius: 4px; }
+
+.container-x { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+.eyebrow { @apply text-xs font-semibold uppercase tracking-[0.14em] text-teal-700; }
+.on-dark .eyebrow, .eyebrow-dark { @apply text-teal-400; }
+.h-display { @apply text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.4rem]; }
+.h-section { @apply text-3xl font-semibold leading-tight tracking-tight sm:text-4xl; }
+.lead { @apply text-lg leading-relaxed text-slate-600; }
+.btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 text-sm font-semibold transition-colors; }
+.btn-primary { @apply bg-teal-500 text-navy-950 hover:bg-teal-400; }
+.btn-dark { @apply bg-navy-900 text-white hover:bg-navy-700; }
+.btn-outline { @apply border border-line bg-white text-navy-900 hover:border-navy-900; }
+.btn-ghost-dark { @apply border border-white/25 text-white hover:bg-white/10; }
+.card { @apply rounded-xl border border-line bg-white p-6; }
+.prose-dpdp { @apply text-[1.02rem] leading-8 text-slate-700; }
+.prose-dpdp h2 { @apply mt-12 mb-3 text-2xl font-semibold tracking-tight text-navy-900; }
+.prose-dpdp h3 { @apply mt-8 mb-2 text-lg font-semibold text-navy-900; }
+.prose-dpdp p { @apply my-4; }
+.prose-dpdp ul { @apply my-4 list-disc space-y-2 pl-6; }
+.prose-dpdp a { @apply text-teal-700 underline underline-offset-2; }
+.prose-dpdp table { @apply my-6 w-full border-collapse text-sm; }
+.prose-dpdp th, .prose-dpdp td { @apply border border-line p-3 text-left align-top; }
+.prose-dpdp th { @apply bg-mist font-semibold text-navy-900; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { animation: none !important; transition: none !important; }
+}
+@keyframes flow { to { stroke-dashoffset: -24; } }
+.flow-line { stroke-dasharray: 4 8; animation: flow 2.4s linear infinite; }
