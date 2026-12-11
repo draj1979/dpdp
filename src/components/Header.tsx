@@ -19,7 +19,6 @@ export function Header() {
             <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined}
               className={`rounded-md px-3 py-2 text-sm font-medium hover:text-navy-900 ${active(n.href) ? "text-navy-900" : "text-slate-600"}`}>{n.label}</Link>
           ))}
-          <Link href="/contact" className="btn btn-dark ml-3 !py-2.5">Book Assessment</Link>
         </nav>
         <button type="button" className="rounded-md p-2 lg:hidden" aria-expanded={open} aria-controls="mobile-nav"
           aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}>
@@ -32,7 +31,6 @@ export function Header() {
             {NAV.map((n) => (
               <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="border-b border-line py-3 text-base font-medium text-navy-900">{n.label}</Link>
             ))}
-            <Link href="/contact" onClick={() => setOpen(false)} className="btn btn-dark mt-4">Book a DPDP Readiness Assessment</Link>
           </div>
         </nav>
       )}
