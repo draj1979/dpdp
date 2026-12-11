@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { appendFile, mkdir } from "node:fs/promises";
 import path from "node:path";
+import { randomUUID } from "node:crypto";
+import { configuredDestinations, deliver, type Destination } from "@/lib/destinations";
 import { validateLead } from "@/lib/validate";
 
 export const runtime = "nodejs";
@@ -51,23 +53,17 @@ export async function POST(req: Request) {
   const fieldErrors = validateLead(lead);
   if (Object.keys(fieldErrors).length) return NextResponse.json({ error: "Please correct the highlighted fields.", fieldErrors }, { status: 422 });
 
-  const record = { ...lead, kind: body.kind === "consultation" ? "consultation" : "assessment", receivedAt: new Date().toISOString(), source: "dpdp-website" };
+  const record = { ...lead, kind: body.kind === "consultation" ? "consultation" : "assessment", receivedAt: new Date().toISOString(), externalId: `dpdp-${randomUUID()}` };
 
-  const hook = process.env.LEAD_WEBHOOK_URL;
-  if (hook) {
-    try {
-      const res = await fetch(hook, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...(process.env.LEAD_WEBHOOK_SECRET ? { Authorization: `Bearer ${process.env.LEAD_WEBHOOK_SECRET}` } : {}) },
-        body: JSON.stringify(record),
-        signal: AbortSignal.timeout(8000),
-      });
-      if (!res.ok) throw new Error(`webhook responded ${res.status}`);
-      return NextResponse.json({ ok: true });
-    } catch (err) {
-      console.error("[leads] delivery failed:", err instanceof Error ? err.message : "unknown");
-      return NextResponse.json({ error: "We could not record your request." }, { status: 502 });
-    }
+  const dests: Destination[] = [...configuredDestinations(record)];
+  if (dests.length) {
+    const results = await deliver(dests);
+    const failed = results.filter((r) => !r.ok).map((r) => r.name);
+    // Log which destination failed, never the lead's details.
+    if (failed.length) console.error(`[leads] delivery failed for: ${failed.join(", ")}${failed.length < results.length ? " (stored elsewhere)" : ""}`);
+    // The visitor is told it worked if at least one destination holds the lead.
+    if (failed.length === results.length) return NextResponse.json({ error: "We could not record your request." }, { status: 502 });
+    return NextResponse.json({ ok: true });
   }
 
   // No integration configured. Local development only: keep a file so the flow can be tested end to end.
@@ -79,6 +75,6 @@ export async function POST(req: Request) {
   }
 
   // Production without a configured destination: fail loudly rather than pretending the lead was stored.
-  console.error("[leads] LEAD_WEBHOOK_URL is not set; enquiry was not stored.");
+  console.error("[leads] email and webhook delivery are not configured; enquiry was not stored.");
   return NextResponse.json({ error: "Our enquiry system is temporarily unavailable." }, { status: 503 });
 }
